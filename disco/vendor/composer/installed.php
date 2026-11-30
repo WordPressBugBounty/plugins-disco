@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'webappick/disco',
-        'pretty_version' => '1.4.32',
-        'version' => '1.4.32.0',
-        'reference' => '0e9fb43e04fd36a76a29d3c66943650fa1d1f99c',
+        'pretty_version' => '1.4.33',
+        'version' => '1.4.33.0',
+        'reference' => '59415f9b71d38b419188d5e7036d0ae3c6453d0f',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -47,9 +47,9 @@
             'dev_requirement' => false,
         ),
         'webappick/disco' => array(
-            'pretty_version' => '1.4.32',
-            'version' => '1.4.32.0',
-            'reference' => '0e9fb43e04fd36a76a29d3c66943650fa1d1f99c',
+            'pretty_version' => '1.4.33',
+            'version' => '1.4.33.0',
+            'reference' => '59415f9b71d38b419188d5e7036d0ae3c6453d0f',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

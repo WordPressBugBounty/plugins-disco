@@ -1246,6 +1246,12 @@ trait IntentHelper {//phpcs:ignore
 		// respects each product's own tax status and class: a non-taxable
 		// product returns its price unchanged and contributes zero embedded tax.
 		if ( $cart instanceof \WC_Cart && function_exists( 'wc_get_price_excluding_tax' ) ) {
+			$net = $this->strip_tax_matching_fee_split( $amount, $cart );
+
+			if ( null !== $net ) {
+				return $net;
+			}
+
 			return $this->strip_tax_using_cart_ratio( $amount, $cart );
 		}
 
@@ -1260,6 +1266,198 @@ trait IntentHelper {//phpcs:ignore
 		$tax_total = array_sum( \WC_Tax::calc_inclusive_tax( $amount, $rates ) );
 
 		return $amount - $tax_total;
+	}
+
+	/**
+	 * Strip tax from a discount so WooCommerce's own fee tax brings it back exactly.
+	 *
+	 * The discount reaches WooCommerce as a negative fee, and WooCommerce taxes
+	 * a negative fee by splitting it across the cart's tax classes in
+	 * proportion to their ex-tax costs (WC_Cart_Totals::get_fees_from_cart()).
+	 * Those costs are not just the items: shipping is included, always counted
+	 * as taxable at the shipping tax class, and non-taxable items sit in a
+	 * bucket of their own that attracts no tax.
+	 *
+	 * The ratio this replaces only looked at the items. In an all-taxable cart
+	 * the two agree, because shipping is taxed at the same rate. Add a
+	 * non-taxable item and they do not: the taxable shipping raises
+	 * WooCommerce's taxable share above the one Disco assumed, more tax comes
+	 * back than was taken out, and the customer is over-discounted. A gift card
+	 * at 25.00 beside 12.00 of taxable goods and 20.00 shipping turned an 8.00
+	 * discount into 8.41.
+	 *
+	 * Here the same cost buckets are built from the cart and each is given its
+	 * class's tax factor, so the amount returned is the one that, once
+	 * WooCommerce adds its tax, lands on the amount configured.
+	 *
+	 * It relies on the line totals and shipping that WooCommerce writes back to
+	 * the cart before it asks for fees. Outside a totals run they are not
+	 * there, and null is returned so the caller can fall back.
+	 *
+	 * @param float    $amount Tax-inclusive discount amount.
+	 * @param \WC_Cart $cart   Cart being totalled.
+	 * @return float|null Tax-exclusive amount, or null when the totals are unavailable.
+	 */
+	private function strip_tax_matching_fee_split( float $amount, \WC_Cart $cart ): ?float {
+		$costs = $this->fee_split_tax_class_costs( $cart );
+
+		if ( null === $costs ) {
+			return null;
+		}
+
+		$total = array_sum( $costs );
+
+		if ( $total <= 0 ) {
+			return null;
+		}
+
+		$factor = 0.0;
+
+		foreach ( $costs as $tax_class => $cost ) {
+			if ( 'non-taxable' === $tax_class ) {
+				continue;
+			}
+
+			$factor += $cost / $total * $this->tax_factor_for_class( (string) $tax_class );
+		}
+
+		$precision = 6;
+
+		if ( function_exists( 'wc_get_rounding_precision' ) ) {
+			$precision = wc_get_rounding_precision();
+		}
+
+		return round( $amount / ( 1 + $factor ), $precision );
+	}
+
+	/**
+	 * Ex-tax cost per tax class, bucketed the way WooCommerce buckets them for a
+	 * negative fee.
+	 *
+	 * Mirrors WC_Cart_Totals::get_tax_class_costs(): items by their own tax
+	 * class, or into "non-taxable"; lines below zero skipped; shipping added at
+	 * the shipping tax class, where "inherit" means the first item's class.
+	 *
+	 * @param \WC_Cart $cart Cart being totalled.
+	 * @return array<string, float>|null Costs by tax class, or null when the line totals are not calculated yet.
+	 */
+	private function fee_split_tax_class_costs( \WC_Cart $cart ): ?array {
+		$cart_items = $cart->get_cart();
+
+		if ( ! is_array( $cart_items ) || empty( $cart_items ) ) {
+			return null;
+		}
+
+		$costs       = array( 'non-taxable' => 0.0 );
+		$first_class = null;
+
+		foreach ( $cart_items as $cart_item ) {
+			$product = $this->totalled_line_product( $cart_item );
+
+			if ( null === $product ) {
+				return null;
+			}
+
+			if ( null === $first_class ) {
+				$first_class = (string) $product->get_tax_class();
+			}
+
+			$costs = $this->add_line_cost( $costs, $product, (float) $cart_item['line_total'] );
+		}
+
+		return $this->add_shipping_cost( $costs, $cart, (string) $first_class );
+	}
+
+	/**
+	 * The product of a cart line, once WooCommerce has totalled that line.
+	 *
+	 * @param mixed $cart_item Cart line.
+	 * @return \WC_Product|null Null when the line has no product or no calculated total yet.
+	 */
+	private function totalled_line_product( $cart_item ): ?\WC_Product {
+		if ( ! is_array( $cart_item ) || ! isset( $cart_item['line_total'] ) ) {
+			return null;
+		}
+
+		if ( empty( $cart_item['data'] ) || ! $cart_item['data'] instanceof \WC_Product ) {
+			return null;
+		}
+
+		return $cart_item['data'];
+	}
+
+	/**
+	 * Add a line's ex-tax cost to its tax class bucket.
+	 *
+	 * @param array<string, float> $costs      Costs so far, by tax class.
+	 * @param \WC_Product          $product    Product on the line.
+	 * @param float                $line_total Ex-tax line total.
+	 * @return array<string, float>
+	 */
+	private function add_line_cost( array $costs, \WC_Product $product, float $line_total ): array {
+		if ( $line_total < 0 ) {
+			return $costs;
+		}
+
+		$bucket = 'non-taxable';
+
+		if ( 'taxable' === $product->get_tax_status() ) {
+			$bucket = (string) $product->get_tax_class();
+		}
+
+		$costs[ $bucket ] = ( $costs[ $bucket ] ?? 0.0 ) + $line_total;
+
+		return $costs;
+	}
+
+	/**
+	 * Add the shipping to its tax class bucket.
+	 *
+	 * WooCommerce always counts shipping as taxable here, at the shipping tax
+	 * class, where "inherit" means the class of the first item in the cart.
+	 *
+	 * @param array<string, float> $costs       Costs so far, by tax class.
+	 * @param \WC_Cart             $cart        Cart being totalled.
+	 * @param string               $first_class Tax class of the first item.
+	 * @return array<string, float>
+	 */
+	private function add_shipping_cost( array $costs, \WC_Cart $cart, string $first_class ): array {
+		$shipping = (float) $cart->get_shipping_total();
+
+		if ( $shipping <= 0 ) {
+			return $costs;
+		}
+
+		$shipping_class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+
+		if ( 'inherit' === $shipping_class ) {
+			$shipping_class = $first_class;
+		}
+
+		$costs[ $shipping_class ] = ( $costs[ $shipping_class ] ?? 0.0 ) + $shipping;
+
+		return $costs;
+	}
+
+	/**
+	 * Tax added per unit of ex-tax amount for a tax class.
+	 *
+	 * Measured with WC_Tax::calc_tax() itself so compound rates come out as
+	 * WooCommerce applies them. A large probe amount keeps WooCommerce's
+	 * four-decimal rounding of the result from distorting the factor.
+	 *
+	 * @param string $tax_class Tax class slug, empty for the standard class.
+	 */
+	private function tax_factor_for_class( string $tax_class ): float {
+		$rates = \WC_Tax::get_rates( $tax_class );
+
+		if ( empty( $rates ) ) {
+			return 0.0;
+		}
+
+		$probe = 1000000.0;
+
+		return array_sum( \WC_Tax::calc_tax( $probe, $rates, false ) ) / $probe;
 	}
 
 	/**
@@ -1304,13 +1502,34 @@ trait IntentHelper {//phpcs:ignore
 
 		$net = $amount * $excl_sum / $incl_sum;
 
-		$decimals = 2;
+		/**
+		 * Round to WooCommerce's internal precision, not the store's display
+		 * precision.
+		 *
+		 * The result is not what the customer sees: it becomes a negative fee,
+		 * and WooCommerce adds the tax back on top of it. Rounding it to the
+		 * store's decimals first therefore rounds before the tax is re-added,
+		 * and the 21% that comes back scales the rounding error with it. At 2
+		 * decimals a 4.00 discount went in as 3.31 instead of 3.305785, the tax
+		 * on that came to 0.6951, and the cart showed 4.01; 24.00 came back as
+		 * 23.99 the same way. A store set to 4 decimals never saw it, because
+		 * its rounding error was too small to reach the cent.
+		 *
+		 * Some rounding is still wanted: the ratio is floating point, and an
+		 * exact 50.00 can come out as 49.999999999, which is what the earlier
+		 * DIS-874 rounding was there to stop. wc_get_rounding_precision() is
+		 * the precision WooCommerce itself carries money at internally, at
+		 * least six places and never fewer than the store's own, which clears
+		 * that noise while keeping enough of the figure for the tax to land
+		 * back on the amount the merchant configured.
+		 */
+		$precision = 6;
 
-		if ( function_exists( 'wc_get_price_decimals' ) ) {
-			$decimals = wc_get_price_decimals();
+		if ( function_exists( 'wc_get_rounding_precision' ) ) {
+			$precision = wc_get_rounding_precision();
 		}
 
-		return round( $net, $decimals );
+		return round( $net, $precision );
 	}
 
 	/**

@@ -4,7 +4,7 @@ Donate link: https://webappick.com/
 Tags: bundle discount plugin, free shipping, product discount, bulk discount, bogo
 Requires at least: 5.9
 Tested up to: 7.1.5
-Stable tag: 1.4.33
+Stable tag: 1.4.34
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Requires PHP: 7.4
@@ -509,6 +509,9 @@ Free plugin users can post questions in the WordPress.org support forum, where o
 13. Showing campaign summary page with config.
 
 == Changelog ==
+= 1.4.34(Dec 03, 2026) =
+* Fix: Cart discount applying a slightly wrong amount when the cart has taxes with non-taxable items or shipping.
+
 = 1.4.33(Nov 30, 2026) =
 * Fix: Minor issues fixed in settings page.
 

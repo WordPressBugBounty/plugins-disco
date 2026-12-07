@@ -1,16 +1,16 @@
 import { __ } from '@wordpress/i18n';
 import { Zap } from 'lucide-react';
 import checkIcon from '../../../asset/img/icons/check-icon.svg';
-import BlackFridaySidebarBanner, {
-	isBlackFridaySale,
-} from './BlackFridaySidebarBanner';
+import PromotionalSidebarBanner, {
+	isPromotionalSale,
+} from './PromotionalSidebarBanner';
 
 const PRICING_URL =
 	'https://discoplugin.com/?utm_source=disco-plugin&utm_medium=in-plugin&utm_campaign=campaigns-page&utm_content=pro-card#pricing';
 
 export default function DiscoProCard() {
-	if (isBlackFridaySale()) {
-		return <BlackFridaySidebarBanner placement="campaigns-page" />;
+	if (isPromotionalSale()) {
+		return <PromotionalSidebarBanner placement="campaigns-page" />;
 	}
 
 	const proFeatures = [

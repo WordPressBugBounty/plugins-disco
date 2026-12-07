@@ -83,10 +83,11 @@ const Settings = () => {
 		<div className="disco:mt-2.5 disco:mr-4 disco:ml-0.5 disco:flex disco:gap-4">
 			<div className="disco:grow disco:border disco:bg-gray-50 disco:white disco:rounded-xl disco:p-5">
 				<div className="disco:border disco:border-t-0 disco:border-x-0 disco:border-b-white disco:mb-3">
-					<ComponentContainer
-						heading={__('Settings', 'disco')}
-						className="disco:mt-0!"
-					/>
+					<ComponentContainer className="disco:mt-0!">
+						<h2 className="disco:text-2xl! disco:font-normal! disco:pb-3">
+							{__('Settings', 'disco')}
+						</h2>
+					</ComponentContainer>
 				</div>
 				<div className="disco:bg-white disco:p-4 disco:border disco:border-white disco:rounded-xl">
 					<SettingsTitle

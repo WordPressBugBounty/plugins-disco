@@ -110,10 +110,10 @@ class DropDownApi extends WP_REST_Controller {
 		$data     = $this->prepare_response_for_collection( $response );
 
 		$total    = count( $result['values'] );
-		$response = rest_ensure_response( $data );
+		$response = new \WP_REST_Response( $data );
 
-		$response->header( 'X-WP-Total', (int) $total );
-		$response->header( 'X-WP-TotalPages', (int) $total );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) $total );
 
 		return $response;
 	}

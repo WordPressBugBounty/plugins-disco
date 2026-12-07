@@ -352,10 +352,9 @@ class Product { //phpcs:ignore
 	 * @return string
 	 */
 	public function weight_unit() {
-		// @phpstan-ignore-next-line
 		$weight_unit = get_option( 'woocommerce_weight_unit' );
 
-		if ( $weight_unit ) {
+		if ( is_string( $weight_unit ) && '' !== $weight_unit ) {
 			return $weight_unit;
 		}
 

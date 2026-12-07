@@ -3,8 +3,8 @@ Contributors: webappick,wahid0003
 Donate link: https://webappick.com/
 Tags: bundle discount plugin, free shipping, product discount, bulk discount, bogo
 Requires at least: 5.9
-Tested up to: 7.1.5
-Stable tag: 1.4.34
+Tested up to: 7.2
+Stable tag: 1.4.35
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Requires PHP: 7.4
@@ -509,6 +509,13 @@ Free plugin users can post questions in the WordPress.org support forum, where o
 13. Showing campaign summary page with config.
 
 == Changelog ==
+= 1.4.35(Dec 07, 2026) =
+* Tweak: Black Friday banner replaced with a general promotional banner that runs until December 31.
+* Tweak: Review request notice now appears 7 days after the plugin is activated.
+* Fix: Settings page heading not showing and missing bottom spacing.
+* Tweak: Code quality and type-safety improvements in the REST API and settings.
+* Tweak: Tested up to WordPress 7.2, no issue found.
+
 = 1.4.34(Dec 03, 2026) =
 * Fix: Cart discount applying a slightly wrong amount when the cart has taxes with non-taxable items or shipping.
 

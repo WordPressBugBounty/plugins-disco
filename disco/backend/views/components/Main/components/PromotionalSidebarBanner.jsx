@@ -1,13 +1,13 @@
 import { __ } from '@wordpress/i18n';
-import bannerImage from '../../../asset/img/banner/black_friday_sidebar_banner_2026.svg';
+import bannerImage from '../../../asset/img/banner/promotional_sidebar_banner_2026.svg';
 
 /*
- * Black Friday 2026 sidebar banner. It takes the place of the "Unlock Disco Pro"
- * card while the sale runs; outside these dates the card shows as usual.
- * Times are UTC, matching the Black Friday admin notice (PromotionalNotice.php).
+ * Promotional sidebar banner. It takes the place of the "Unlock Disco Pro"
+ * card while the promotion runs; outside these dates the card shows as usual.
+ * Times are UTC, matching the promotional admin notice (PromotionalNotice.php).
  */
 const SALE_START = Date.UTC(2026, 10, 16, 0, 0, 0); // 16 Nov 2026 00:00:00
-const SALE_END = Date.UTC(2026, 11, 7, 23, 59, 59); // 7 Dec 2026 23:59:59
+const SALE_END = Date.UTC(2026, 11, 31, 23, 59, 59); // 31 Dec 2026 23:59:59
 
 /*
  * Styles live here, not in Tailwind: the plugin's prebuilt Tailwind CSS has no
@@ -23,7 +23,7 @@ const BANNER_CSS = `
 @media (prefers-reduced-motion:reduce){.disco-bf-sidebar-banner,.disco-bf-sidebar-banner:hover{transition:none;transform:none}}
 `;
 
-export function isBlackFridaySale(now = Date.now()) {
+export function isPromotionalSale(now = Date.now()) {
 	return now >= SALE_START && now <= SALE_END;
 }
 
@@ -31,8 +31,8 @@ export function isBlackFridaySale(now = Date.now()) {
  * @param {Object} props
  * @param {string} props.placement Where the banner sits, sent as utm_campaign.
  */
-export default function BlackFridaySidebarBanner({ placement }) {
-	const url = `https://discoplugin.com/?utm_source=disco-plugin&utm_medium=in-plugin&utm_campaign=${placement}&utm_content=black-friday-2026-sidebar#pricing`;
+export default function PromotionalSidebarBanner({ placement }) {
+	const url = `https://discoplugin.com/?utm_source=disco-plugin&utm_medium=in-plugin&utm_campaign=${placement}&utm_content=promotional-2026-sidebar#pricing`;
 
 	return (
 		<>
@@ -46,7 +46,7 @@ export default function BlackFridaySidebarBanner({ placement }) {
 				<img
 					src={bannerImage}
 					alt={__(
-						'Disco Pro Black Friday: up to 60% off yearly and lifetime plans. Save up to $299. Try Disco Pro now.',
+						'Disco Pro: up to 60% off yearly and lifetime plans. Save up to $299. Try Disco Pro now.',
 						'disco'
 					)}
 					width="290"

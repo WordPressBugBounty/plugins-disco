@@ -269,7 +269,7 @@ class ImageUpload {
 			return $uploads;
 		};
 
-		add_filter( 'upload_dir', $upload_filter ); // @phpstan-ignore arguments.count
+		add_filter( 'upload_dir', $upload_filter );
 		$this->ensure_upload_directory();
 
 		require_once ABSPATH . 'wp-admin/includes/file.php';

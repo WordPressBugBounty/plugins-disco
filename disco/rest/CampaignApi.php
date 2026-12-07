@@ -171,10 +171,10 @@ class CampaignApi extends WP_REST_Controller {//phpcs:ignore
 		}
 
 		$total    = count( $campaigns );
-		$response = rest_ensure_response( $data );
+		$response = new \WP_REST_Response( $data );
 
-		$response->header( 'X-WP-Total', (int) $total );
-		$response->header( 'X-WP-TotalPages', (int) $total );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) $total );
 
 		return $response;
 	}
@@ -314,7 +314,7 @@ class CampaignApi extends WP_REST_Controller {//phpcs:ignore
 	 *
 	 * @param object           $item    WordPress's representation of the item.
 	 * @param \WP_REST_Request $request Full data about the request.
-	 * @return \WP_Error|\WP_HTTP_Response|\WP_REST_Response
+	 * @return \WP_REST_Response
 	 */
 	public function prepare_item_for_response( $item, $request ) {//phpcs:ignore
 
@@ -476,7 +476,7 @@ class CampaignApi extends WP_REST_Controller {//phpcs:ignore
 
 		$data = $this->filter_response_by_context( $data, $context );
 
-		$response = rest_ensure_response( $data );
+		$response = new \WP_REST_Response( $data );
 		$response->add_links( $this->prepare_links( $item ) );
 
 		return $response;
@@ -706,7 +706,7 @@ class CampaignApi extends WP_REST_Controller {//phpcs:ignore
 		// Check to make sure our argument in proper type.
 		$argument = $attributes['args'][ $param ];
 
-		if ( gettype( $value ) !== $argument['type'] ) {
+		if ( gettype( $value ) !== ( $argument['type'] ?? '' ) ) {
 			return new \WP_Error( 'rest_invalid_param', sprintf( '%1$s is not of type %2$s', $param, 'string' ), array( 'status' => 400 ) );
 		}
 

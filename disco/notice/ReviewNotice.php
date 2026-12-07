@@ -10,6 +10,16 @@
 namespace Disco\Notice;
 
 class ReviewNotice {
+
+	/**
+	 * How long after activation the notice waits before it first appears.
+	 *
+	 * Asking for a review on the day the plugin is installed asks someone who
+	 * has not used it yet. A week gives them time to set up a campaign and see
+	 * it work.
+	 */
+	private const WAIT_AFTER_ACTIVATION = 7 * DAY_IN_SECONDS;
+
 	public function __construct() {
 		add_action( 'admin_notices', [ $this, 'display_review_notice' ] );
 	}
@@ -28,6 +38,10 @@ class ReviewNotice {
 		$admin_page = get_current_screen();
 
 		if (( 'toplevel_page_disco-create-discount' !== $admin_page->id ) ) {
+			return;
+		}
+
+		if ( ! $this->has_waited_since_activation() ) {
 			return;
 		}
 
@@ -65,5 +79,28 @@ class ReviewNotice {
 			</div>
 		</div>
 		<?php
+	}
+
+	/**
+	 * Whether the plugin was activated at least a week ago.
+	 *
+	 * The activation time is recorded once, on first activation, as
+	 * disco_install_time (ActDeact::single_activate()). Sites that installed
+	 * Disco before that was recorded have no value, so the clock starts the
+	 * first time they reach this check rather than showing the notice straight
+	 * away or never.
+	 *
+	 * @return bool
+	 */
+	private function has_waited_since_activation() {
+		$activated = (int) get_option( 'disco_install_time', 0 );
+
+		if ( $activated <= 0 ) {
+			update_option( 'disco_install_time', time() );
+
+			return false;
+		}
+
+		return ( time() - $activated ) >= self::WAIT_AFTER_ACTIVATION;
 	}
 }

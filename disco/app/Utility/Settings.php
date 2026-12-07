@@ -110,7 +110,11 @@ class Settings {
 		 * @param array $defaults
 		 * @since 3.3.11
 		 */
-		$default = wp_parse_args( apply_filters( 'disco_settings', $default ), $default );
+		$filtered = apply_filters( 'disco_settings', $default );
+
+		if ( is_array( $filtered ) ) {
+			$default = wp_parse_args( $filtered, $default );
+		}
 
 		if ( 'default' === $key ) {
 			return $default;
@@ -118,6 +122,11 @@ class Settings {
 
 		$get_settings = get_option( 'disco_settings', array() );
 
+		if ( ! is_array( $get_settings ) ) {
+			$get_settings = array();
+		}
+
+		/** @var array<string, array<mixed>|string> $settings */
 		$settings = wp_parse_args( $get_settings, $default );
 
 		if ( 'all' === $key || empty( $key ) ) {
@@ -174,6 +183,10 @@ class Settings {
 	 */
 	public static function save( $args ) {
 		$settings = get_option( 'disco_settings', self::Get() );
+
+		if ( ! is_array( $settings ) ) {
+			$settings = array();
+		}
 
 		$new_settings = wp_parse_args( $args, $settings );
 

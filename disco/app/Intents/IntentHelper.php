@@ -1428,7 +1428,11 @@ trait IntentHelper {//phpcs:ignore
 			return $costs;
 		}
 
-		$shipping_class = (string) get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+		$shipping_class = get_option( 'woocommerce_shipping_tax_class', 'inherit' );
+
+		if ( ! is_string( $shipping_class ) ) {
+			$shipping_class = 'inherit';
+		}
 
 		if ( 'inherit' === $shipping_class ) {
 			$shipping_class = $first_class;

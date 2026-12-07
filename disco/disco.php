@@ -9,7 +9,7 @@
  * Plugin Name:       Disco
  * Plugin URI:        https://webappick.com/
  * Description:       Create logical, dynamic and automated discounts for your WooCommerce Store based on product, cart, and cart item information.
- * Version:           1.4.34
+ * Version:           1.4.35
  * Author:            WebAppick
  * Author URI:        https://webappick.com/
  * License:           GPLv3 or later
@@ -19,7 +19,7 @@
  *
  * WP Requirement & Test
  * Requires at least: 5.9
- * Tested up to: 7.1.5
+ * Tested up to: 7.2
  * Requires PHP: 7.4
  * Requires Plugins: woocommerce
  *
@@ -36,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	die( 'We\'re sorry, but you can not directly access this file.' );
 }
 
-const DISCO_VERSION    = '1.4.34';
+const DISCO_VERSION    = '1.4.35';
 const DISCO_TEXTDOMAIN = 'disco';
 const DISCO_NAME       = 'Disco';
 
@@ -63,7 +63,7 @@ add_action(
 	}
 );
 
-add_action(// @phpstan-ignore-line
+add_action(
 	'init',
 	static function () {
 		load_plugin_textdomain( 'disco', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
@@ -71,19 +71,19 @@ add_action(// @phpstan-ignore-line
 );
 
 if ( version_compare( PHP_VERSION, DISCO_MIN_PHP_VERSION, '<=' ) ) {
-	add_action(// @phpstan-ignore-line
+	add_action(
 		'admin_init',
 		static function () {
 			deactivate_plugins( plugin_basename( __FILE__ ) );
 		}
 	);
-	add_action(// @phpstan-ignore-line
+	add_action(
 		'admin_notices',
 		static function () {
 			echo wp_kses_post(
 				sprintf(
 					'<div class="notice notice-error"><p>%s</p></div>',
-					__( 'Disco requires PHP 7.4 or newer.', 'disco' )// @phpstan-ignore-line
+					__( 'Disco requires PHP 7.4 or newer.', 'disco' )
 				)
 			);
 		}
@@ -148,7 +148,7 @@ if ( ! wp_installing() ) {
 			'deactivate',
 		)
 	);
-	add_action(// @phpstan-ignore-line
+	add_action(
 		'plugins_loaded',
 		static function () use ( $disco_libraries ) {
 			new Initialize( $disco_libraries );

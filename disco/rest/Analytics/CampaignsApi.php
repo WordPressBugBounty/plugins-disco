@@ -147,9 +147,9 @@ class CampaignsApi extends Base {
 			'links'          => $this->build_top_links( $request, 'campaigns', $total_pages, $page ),
 		);
 
-		$response = rest_ensure_response( $response_data );
-		$response->header( 'X-WP-Total', $total );
-		$response->header( 'X-WP-TotalPages', $total_pages );
+		$response = new \WP_REST_Response( $response_data );
+		$response->header( 'X-WP-Total', (string) $total );
+		$response->header( 'X-WP-TotalPages', (string) $total_pages );
 
 		return $response;
 	}

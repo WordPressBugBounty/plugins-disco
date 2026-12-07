@@ -57,7 +57,7 @@ class PromotionalNotice {
 		$current_time = time();
 
 		$promo_start  = strtotime('2026-11-12 00:00:00');
-		$promo_end    = strtotime('2026-12-07 23:59:59');
+		$promo_end    = strtotime('2026-12-31 23:59:59');
 
 		// If not in promotion window, don't show
 		if ( $current_time < $promo_start || $current_time > $promo_end ) {
@@ -74,7 +74,7 @@ class PromotionalNotice {
 		?>
 		<div class="disco-promotional-notice-wrapper">
 			<div class="notice notice-success is-dismissible disco-promotional-notice">
-                <?php include DISCO_PLUGIN_ROOT . 'notice/banners/black_friday_banner_2026.php'; ?>
+                <?php include DISCO_PLUGIN_ROOT . 'notice/banners/promotional_banner_2026.php'; ?>
 			</div>
 		</div>
 		<?php

@@ -281,6 +281,10 @@ class Search { //phpcs:ignore
 
 		if ( ! empty( $get_customers ) ) {
 			foreach ( $get_customers as $customer ) {
+				if ( ! ( $customer instanceof \WP_User ) ) {
+					continue;
+				}
+
 				$customers[] = array(
 					'id'   => $customer->ID,
 					'name' => $customer->first_name . ' ' . $customer->last_name . ' (' . $customer->user_email . ')',
@@ -431,6 +435,10 @@ class Search { //phpcs:ignore
 
 		if ( ! empty( $get_users ) ) {
 			foreach ( $get_users as $user ) {
+				if ( ! ( $user instanceof \WP_User ) ) {
+					continue;
+				}
+
 				$users[] = array(
 					'id'   => $user->ID,
 					'name' => $user->first_name . ' ' . $user->last_name,
@@ -491,6 +499,10 @@ class Search { //phpcs:ignore
 
 		if ( ! empty( $get_users ) ) {
 			foreach ( $get_users as $user ) {
+				if ( ! ( $user instanceof \WP_User ) ) {
+					continue;
+				}
+
 				$users[] = array(
 					'id'   => $user->ID,
 					'name' => $user->user_email,

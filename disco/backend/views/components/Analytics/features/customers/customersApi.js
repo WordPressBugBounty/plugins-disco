@@ -1,3 +1,4 @@
+import { idPath, invalidIdResult } from '../../../Main/utilities/restPath';
 import { analyticsApi } from '../api/analyticsApi';
 
 export const customersApi = analyticsApi.injectEndpoints({
@@ -22,10 +23,13 @@ export const customersApi = analyticsApi.injectEndpoints({
 
 		// GET /analytics/customers/{id}
 		getCustomer: builder.query({
-			query: ({ id, date_from, date_to }) => ({
-				url: `/customers/${id}`,
-				params: { date_from, date_to },
-			}),
+			queryFn: ({ id, date_from, date_to }, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('/customers', id);
+
+				return url
+					? fetchWithBQ({ url, params: { date_from, date_to } })
+					: invalidIdResult;
+			},
 		}),
 	}),
 });

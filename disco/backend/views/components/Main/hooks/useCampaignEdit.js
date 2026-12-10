@@ -12,6 +12,7 @@ import {
 	useGetWhatGetsDiscountQuery,
 } from '../features/discount/discountApi';
 import { editCampaign } from '../features/discount/discountSlice';
+import { toPositiveId } from '../utilities/restPath';
 
 const useEditCampaign = () => {
 	const [searchParams] = useSearchParams();
@@ -39,8 +40,16 @@ const useEditCampaign = () => {
 				dispatch(editCampaign(state));
 				hasCampaignLoaded.current = true;
 			} else {
+				// `edit` comes from the URL hash, which a link can set to
+				// anything. Only a campaign id may reach the REST request.
+				const id = toPositiveId(searchParams.get('edit'));
+
+				if (null === id) {
+					setUiLoading(false);
+					return;
+				}
+
 				setUiLoading(true);
-				const id = searchParams.get('edit');
 				setId(id);
 				setSkip(false);
 			}

@@ -1,3 +1,4 @@
+import { idPath, invalidIdResult } from '../../../Main/utilities/restPath';
 import { analyticsApi } from '../api/analyticsApi';
 
 export const ordersApi = analyticsApi.injectEndpoints({
@@ -22,7 +23,11 @@ export const ordersApi = analyticsApi.injectEndpoints({
 
 		// GET /analytics/orders/{id}
 		getOrder: builder.query({
-			query: ({ id }) => `/orders/${id}`,
+			queryFn: ({ id }, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('/orders', id);
+
+				return url ? fetchWithBQ(url) : invalidIdResult;
+			},
 		}),
 	}),
 });

@@ -1,3 +1,4 @@
+import { idPath, invalidIdResult } from '../../utilities/restPath';
 import { apiSlice } from './../api/apiSlice';
 
 export const campaignsApi = apiSlice.injectEndpoints({
@@ -29,7 +30,11 @@ export const campaignsApi = apiSlice.injectEndpoints({
 			providesTags: ['Campaigns'],
 		}),
 		getCampaign: builder.query({
-			query: (id) => `campaigns/${id}`,
+			queryFn: (id, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('campaigns', id);
+
+				return url ? fetchWithBQ(url) : invalidIdResult;
+			},
 			providesTags: ['Campaign'],
 		}),
 		addCampaign: builder.mutation({
@@ -41,26 +46,33 @@ export const campaignsApi = apiSlice.injectEndpoints({
 			invalidatesTags: ['Campaigns'],
 		}),
 		deleteCampaign: builder.mutation({
-			query: (id) => ({
-				url: `campaigns/${id}`,
-				method: 'DELETE',
-			}),
+			queryFn: (id, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('campaigns', id);
+
+				return url
+					? fetchWithBQ({ url, method: 'DELETE' })
+					: invalidIdResult;
+			},
 			invalidatesTags: ['Campaigns'],
 		}),
 		patchCampaign: builder.mutation({
-			query: ({ id, data }) => ({
-				url: `campaigns/${id}`,
-				method: 'PATCH',
-				body: data,
-			}),
+			queryFn: ({ id, data }, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('campaigns', id);
+
+				return url
+					? fetchWithBQ({ url, method: 'PATCH', body: data })
+					: invalidIdResult;
+			},
 			invalidatesTags: ['Campaigns'],
 		}),
 		updateCampaign: builder.mutation({
-			query: ({ id, data }) => ({
-				url: `campaigns/${id}`,
-				method: 'PUT',
-				body: data,
-			}),
+			queryFn: ({ id, data }, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('campaigns', id);
+
+				return url
+					? fetchWithBQ({ url, method: 'PUT', body: data })
+					: invalidIdResult;
+			},
 			invalidatesTags: ['Campaigns', 'Campaign'],
 		}),
 	}),

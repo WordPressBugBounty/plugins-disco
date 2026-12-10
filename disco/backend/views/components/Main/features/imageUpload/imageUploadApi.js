@@ -1,4 +1,5 @@
 import { apiSlice } from '../api/apiSlice';
+import { idPath, invalidIdResult } from '../../utilities/restPath';
 
 export const imageUploadApi = apiSlice.injectEndpoints({
 	endpoints: (builder) => ({
@@ -18,14 +19,17 @@ export const imageUploadApi = apiSlice.injectEndpoints({
 			],
 		}),
 		deleteImage: builder.mutation({
-			query: (id) => ({
-				url: `image-upload/${id}`,
-				method: 'DELETE',
-			}),
+			queryFn: (id, api, extraOptions, fetchWithBQ) => {
+				const url = idPath('image-upload', id);
+
+				return url
+					? fetchWithBQ({ url, method: 'DELETE' })
+					: invalidIdResult;
+			},
 			invalidatesTags: ['UploadedImages'],
 		}),
 		getUploadedImages: builder.query({
-			query: (type) => `image-upload/${type}`,
+			query: (type) => `image-upload/${encodeURIComponent(type)}`,
 			providesTags: (result, error, type) => [
 				{ type: 'UploadedImages', id: type },
 			],

@@ -30,7 +30,7 @@
 		"codeception/module-rest": "^1.2",
 		"codeception/module-webdriver": "^1.0",
 		"codeception/util-universalframework": "^1.0",
-		"composer/installers": "2.2.0",
+		"composer/installers": "^2.4.0",
 		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
 		"ergebnis/composer-normalize": "^2.42",
 		"lucatume/function-mocker": "^1.0",
@@ -79,6 +79,13 @@
 			"dealerdirect/phpcodesniffer-composer-installer": true,
 			"ergebnis/composer-normalize": true,
 			"phpro/grumphp": true
+		},
+		"audit": {
+			"ignore": {
+				"PKSA-w814-cy5q-nwjc": "vlucas/phpdotenv 4.x (dev-only, via lucatume/wp-browser 3.x which pins ^4.3); fixed only in 5.8.1.",
+				"PKSA-z26z-pvg7-6wn1": "vlucas/phpdotenv 4.x (dev-only, via lucatume/wp-browser 3.x which pins ^4.3); fixed only in 5.8.1.",
+				"PKSA-z72b-191g-gkwd": "vlucas/phpdotenv 4.x (dev-only, via lucatume/wp-browser 3.x which pins ^4.3); fixed only in 5.7.0."
+			}
 		},
 		"platform": {
 			"php": "7.4"

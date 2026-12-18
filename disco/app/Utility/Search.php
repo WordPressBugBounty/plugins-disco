@@ -521,7 +521,7 @@ class Search { //phpcs:ignore
 	 */
 	protected static function get_global_attributes( $search_term ) {
 		$global_attributes = Cache::remember(
-			'wc_global_attributes',
+			'wc_global_attributes_' . md5( (string) $search_term ),
 			array(
 				new Model,
 				'wc_global_attribute_query',
@@ -554,7 +554,7 @@ class Search { //phpcs:ignore
 	 */
 	protected static function get_custom_attributes( $search_term ) {
 		$custom_attributes = Cache::remember(
-			'wc_custom_attributes',
+			'wc_custom_attributes_' . md5( (string) $search_term ),
 			array(
 				new \Disco\App\Utility\Model,
 				'wc_custom_attribute_query',

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit0ee3e75a940c6d5593565fbb4bbaec26
+class ComposerStaticInite004a367b61555765c7e2ef960295c5f
 {
     public static $files = array (
         '75224de648373daee048deff719e279d' => __DIR__ . '/..' . '/inpsyde/assets/inc/functions.php',
@@ -244,9 +244,9 @@ class ComposerStaticInit0ee3e75a940c6d5593565fbb4bbaec26
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit0ee3e75a940c6d5593565fbb4bbaec26::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit0ee3e75a940c6d5593565fbb4bbaec26::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit0ee3e75a940c6d5593565fbb4bbaec26::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInite004a367b61555765c7e2ef960295c5f::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInite004a367b61555765c7e2ef960295c5f::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInite004a367b61555765c7e2ef960295c5f::$classMap;
 
         }, null, ClassLoader::class);
     }

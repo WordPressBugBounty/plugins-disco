@@ -4,7 +4,7 @@ Donate link: https://webappick.com/
 Tags: bundle discount plugin, free shipping, product discount, bulk discount, bogo
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 1.4.36
+Stable tag: 1.4.37
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 Requires PHP: 7.4
@@ -509,6 +509,10 @@ Free plugin users can post questions in the WordPress.org support forum, where o
 13. Showing campaign summary page with config.
 
 == Changelog ==
+= 1.4.37(Dec 18, 2026) =
+* Tweak: Tested up to WooCommerce 11.4.1, no issue found.
+* Tweak: Tested up to WordPress 7.2, no issue found.
+
 = 1.4.36(Dec 10, 2026) =
 * Security: Fixed a request forgery issue in the admin campaign editor and analytics pages.
 
@@ -517,7 +521,6 @@ Free plugin users can post questions in the WordPress.org support forum, where o
 * Tweak: Review request notice now appears 7 days after the plugin is activated.
 * Fix: Settings page heading not showing and missing bottom spacing.
 * Tweak: Code quality and type-safety improvements in the REST API and settings.
-* Tweak: Tested up to WordPress 7.2, no issue found.
 
 = 1.4.34(Dec 03, 2026) =
 * Fix: Cart discount applying a slightly wrong amount when the cart has taxes with non-taxable items or shipping.
